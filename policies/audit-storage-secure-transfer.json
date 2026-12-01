@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/policyDefinition.json#",
+  "contentVersion": "1.0.0",
+  "name": "audit-storage-secure-transfer",
+  "displayName": "Audit: Storage accounts must require secure transfer (HTTPS)",
+  "description": "Audits storage accounts where secure transfer (HTTPS-only) is not required. Effect is audit only — it never blocks or changes anything.",
+  "mode": "Indexed",
+  "metadata": {
+    "category": "Storage",
+    "version": "1.0.0"
+  },
+  "policyRule": {
+    "if": {
+      "allOf": [
+        {
+          "field": "type",
+          "equals": "Microsoft.Storage/storageAccounts"
+        },
+        {
+          "field": "Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly",
+          "equals": false
+        }
+      ]
+    },
+    "then": {
+      "effect": "audit"
+    }
+  }
+}

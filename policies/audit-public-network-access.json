@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/policyDefinition.json#",
+  "contentVersion": "1.0.0",
+  "name": "audit-public-network-access",
+  "displayName": "Audit: Key Vaults and Storage accounts must disable public network access",
+  "description": "Audits Key Vaults and Storage accounts that allow public network access. Effect is audit only — it never blocks or changes anything.",
+  "mode": "Indexed",
+  "metadata": {
+    "category": "Network",
+    "version": "1.0.0"
+  },
+  "policyRule": {
+    "if": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "field": "type",
+              "equals": "Microsoft.KeyVault/vaults"
+            },
+            {
+              "field": "Microsoft.KeyVault/vaults/publicNetworkAccess",
+              "notEquals": "Disabled"
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "field": "type",
+              "equals": "Microsoft.Storage/storageAccounts"
+            },
+            {
+              "field": "Microsoft.Storage/storageAccounts/publicNetworkAccess",
+              "notEquals": "Disabled"
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "effect": "audit"
+    }
+  }
+}
