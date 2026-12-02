@@ -48,6 +48,10 @@ flowchart TB
     DFC --> LAW
 ```
 
+![High-level Azure lab architecture](docs/images/architecture.png)
+
+*Rendered from the Mermaid diagram above — Entra ID, hub/spoke VNets, Log Analytics, and Defender for Cloud. Design only; nothing was deployed.*
+
 Full diagrams are in `architecture/` — each document embeds its own Mermaid diagram (see `diagrams/README.md` for the index).
 
 ## 6. Technology Stack
@@ -134,7 +138,7 @@ Run the posture checklist against a subscription you own (read-only):
 
 ## 11. Screenshots or Diagrams
 
-Architecture diagrams are Mermaid diagrams embedded in `architecture/` — they render on GitHub. No screenshots of a live Azure portal are included because no tenant was accessed; fabricating portal screenshots would misrepresent the lab.
+Architecture diagrams are Mermaid diagrams embedded in `architecture/` — they render on GitHub. The high-level architecture diagram from §5 is also rendered as a static image at `docs/images/architecture.png`, and the validator/test output at `docs/images/tests.png`. No screenshots of a live Azure portal are included because no tenant was accessed; fabricating portal screenshots would misrepresent the lab.
 
 ### Landing zone — hub and spoke in detail
 
@@ -197,6 +201,10 @@ python3 -m venv .venv
 .venv/bin/python -m pytest tests/ -q
 # 3/3 policies passed, 8 passed
 ```
+
+![Policy validator and pytest output](docs/images/tests.png)
+
+*Actual output of `tools/policy_validate.py` and `pytest tests/` — 3/3 policies passed, 8 tests passed.*
 
 ## 13. Security Considerations
 
