@@ -1,9 +1,10 @@
 // Bicep example — resource group + storage account with secure defaults.
 //
-// LAB STATUS: EXAMPLE ONLY. This file has NOT been deployed. Bicep and the
-// Azure CLI are not installed in this environment, so validate with
-// `az bicep build` on a machine with the Azure CLI installed before any use.
-// Do NOT deploy without explicit approval and a cost estimate.
+// LAB STATUS: EXAMPLE ONLY. This file has NOT been deployed. Validated with
+// the standalone Bicep CLI 0.49.2 on 2026-12-01 (`bicep build` +
+// `bicep lint` pass — see docs/demonstrations/azure-validation.md). No Azure
+// CLI or subscription was used; validation is static only. Do NOT deploy
+// without explicit approval and a cost estimate.
 //
 // Verified against Microsoft Learn Bicep documentation on 2026-12-01.
 
@@ -28,25 +29,19 @@ resource labRg 'Microsoft.Resources/resourceGroups@2023-07-01' = {
   }
 }
 
-resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
-  name: storageAccountName
-  location: location
+// The storage account lives in the resource group, so it is deployed via a
+// module: a subscription-scoped file cannot set `scope` on a storage
+// account resource directly (BCP037/BCP139 — the original single-file
+// version failed `bicep build` for exactly this reason).
+module storage './storage.bicep' = {
+  name: 'storageDeploy'
   scope: labRg
-  sku: {
-    name: 'Standard_LRS'
-  }
-  kind: 'StorageV2'
-  properties: {
-    minimumTlsVersion: 'TLS1_2'
-    supportsHttpsTrafficOnly: true
-    publicNetworkAccess: 'Disabled'
-    allowBlobPublicAccess: false
-  }
-  tags: {
+  params: {
+    location: location
     environment: environment
-    managed_by: 'bicep'
+    storageAccountName: storageAccountName
   }
 }
 
 output resourceGroupName string = labRg.name
-output storageAccountName string = storage.name
+output storageAccountName string = storage.outputs.storageAccountName

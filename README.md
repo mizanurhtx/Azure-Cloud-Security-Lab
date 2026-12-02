@@ -26,8 +26,8 @@ Cloud breaches are usually configuration breaches: standing admin rights, MFA mi
 - 6 architecture documents with Mermaid diagrams and control mappings (MCSB / CIS).
 - 4 identity design documents using only real built-in role names and real policy concepts.
 - 3 Azure Policy definitions (valid JSON, audit effect only).
-- Terraform example (resource group, storage, Log Analytics) with secure defaults.
-- Bicep example (resource group + storage).
+- Terraform example (resource group, storage, Log Analytics, VNet, private endpoint) with secure defaults.
+- Bicep example (resource group + storage via a module).
 - Read-only PowerShell posture-checklist script.
 - Assessment checklist mapped to MCSB and CIS.
 
@@ -77,10 +77,11 @@ Azure-Cloud-Security-Lab/
 ├── tests/            test_policy_validate.py
 ├── requirements-dev.txt   # pytest (dev only)
 ├── terraform/        main.tf + validation/deployment/cleanup guide
-├── bicep/            main.bicep example
+├── bicep/            main.bicep + storage.bicep module
 ├── powershell/       Get-AzSecurityPosture-Checklist.ps1 (read-only)
 ├── assessments/      cloud security assessment checklist
 ├── diagrams/         Mermaid diagrams (embedded in architecture docs)
+├── docs/demonstrations/  validation evidence (azure-validation.md)
 ├── README.md  SOURCES.md  TESTING.md  CHANGELOG.md  SECURITY.md
 └── LICENSE
 ```
@@ -124,11 +125,16 @@ terraform validate
 terraform plan
 ```
 
-Validate the Bicep example:
+Validate the Bicep example (standalone Bicep CLI — no Azure CLI needed):
 
-```powershell
-az bicep build --file ../bicep/main.bicep
+```bash
+curl -sSL -o /tmp/bicep https://github.com/Azure/bicep/releases/download/v0.49.2/bicep-linux-x64
+chmod +x /tmp/bicep
+/tmp/bicep build bicep/main.bicep --outdir /tmp/bicep-out
+/tmp/bicep lint bicep/main.bicep
 ```
+
+Or with the Azure CLI: `az bicep build --file bicep/main.bicep`.
 
 Run the posture checklist against a subscription you own (read-only):
 
@@ -172,7 +178,7 @@ and incident-response diagrams live in the other `architecture/` docs
 
 ## 12. Testing Instructions
 
-See [TESTING.md](TESTING.md). Summary: all 3 policy JSON files parse and are audit-only; the Terraform example was validated 2026-12-01 with Terraform 1.9.8 (`terraform fmt -check` clean, `terraform init -backend=false` + `terraform validate` passed) — validated, not deployed, and no `terraform apply` was run. The Bicep example was **not** executed (Azure CLI is not installed in this environment) — it is labelled as an example requiring `az bicep build` on a machine with the Azure CLI. The PowerShell script was read through for syntax and cmdlet names, not executed (no Azure subscription in this environment).
+See [TESTING.md](TESTING.md). Summary: all 3 policy JSON files parse and are audit-only; the Terraform example was validated 2026-12-01 with Terraform 1.9.8 (`terraform fmt -check` clean, `terraform init -backend=false` + `terraform validate` passed) and with Checkov 3.4.14 (38 passed, 3 remaining findings documented as accepted — see below); the Bicep example was validated 2026-12-01 with the standalone Bicep CLI 0.49.2 (`bicep build` + `bicep lint` pass) — validated, not deployed, and no `terraform apply` was run. The PowerShell script was read through for syntax and cmdlet names, not executed (no Azure subscription in this environment). Full commands, versions, and outputs: [docs/demonstrations/azure-validation.md](docs/demonstrations/azure-validation.md).
 
 **Continuous Integration.** Every push and pull request runs
 `.github/workflows/ci.yml`: `tools/validate.py` parses the 3 policy
@@ -210,7 +216,8 @@ python3 -m venv .venv
 
 - No real tenant, subscription, or credential data anywhere in the repository.
 - Policies are audit-only — they cannot block or change resources.
-- IaC defaults are secure: TLS 1.2 minimum, HTTPS-only storage, public network access disabled, blob public access disabled.
+- IaC defaults are secure: TLS 1.2 minimum, HTTPS-only storage, public network access disabled, blob public access disabled, shared-key auth disabled, SAS tokens expire after 90 days, queue logging on, storage reachable only via private endpoint, default network action Deny.
+- Checkov 3.4.14 on the Terraform example: 38 passed. The 3 remaining findings are accepted and documented, not silenced: LRS replication (lab cost choice — geo-redundancy is not needed for synthetic lab data), customer-managed-key encryption (needs a Key Vault; Microsoft-managed keys are acceptable for synthetic lab data), and queue logging, which is implemented via the standalone `azurerm_storage_account_queue_properties` resource that Checkov 3.4.14 does not evaluate (its check only reads the deprecated inline block). See [docs/demonstrations/azure-validation.md](docs/demonstrations/azure-validation.md).
 - Break-glass accounts are excluded from Conditional Access by design and must be monitored, not forgotten.
 - See [SECURITY.md](SECURITY.md).
 
@@ -218,9 +225,14 @@ python3 -m venv .venv
 
 - **Nothing was deployed.** The designs are unproven against a live tenant; deployment may surface issues (e.g. storage account name uniqueness, policy evaluation delays).
 - Terraform/Bicep examples were not deployed — the Terraform example was
-  validated with `terraform validate` (2026-12-01, Terraform 1.9.8) but
-  never applied; the Bicep example was not executed — syntax was reviewed
-  against documentation, not validated by the tools.
+  validated with `terraform validate` (2026-12-01, Terraform 1.9.8) and
+  Checkov 3.4.14 but never applied; the Bicep example was validated with
+  the standalone Bicep CLI 0.49.2 (`bicep build` + `bicep lint` pass,
+  2026-12-01) but never deployed.
+- Storage uses LRS replication and Microsoft-managed-key encryption by
+  design (lab cost/simplicity choice for synthetic data); geo-redundancy
+  and customer-managed keys are documented future improvements, not
+  implemented.
 - The PowerShell checklist script was not run against a real subscription.
 - Defender for Cloud paid plans are described, not enabled; costs are not quoted here — check current pricing before enabling.
 - The lab is single-region and single-tenant; multi-region, hybrid, and multi-cloud designs are out of scope.
@@ -248,8 +260,8 @@ MIT License — see [LICENSE](LICENSE).
 | Identity design | Implemented (documentation only) |
 | Azure Policy definitions | Implemented — JSON validated 2026-12-01 |
 | Policy validation tool | Implemented and tested — `tools/policy_validate.py`, pytest 8 passed 2026-12-01 |
-| Terraform example | Implemented — validated 2026-12-01 (`terraform fmt -check` clean, `terraform validate` passed, Terraform 1.9.8); never applied, no resources created |
-| Bicep example | Implemented — not executed; needs `az bicep build` |
+| Terraform example | Implemented — validated 2026-12-01 (`terraform fmt -check` clean, `terraform validate` passed, Terraform 1.9.8; Checkov 3.4.14: 38 passed, 3 accepted findings documented); never applied, no resources created |
+| Bicep example | Implemented — validated 2026-12-01 with standalone Bicep CLI 0.49.2 (`bicep build` + `bicep lint` pass); never deployed |
 | PowerShell checklist | Implemented — not executed; needs Az module + subscription |
 | Deployment | Planned — requires explicit approval and cost estimate |
 
