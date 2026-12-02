@@ -70,8 +70,8 @@ resource "azurerm_storage_account" "lab" {
   account_tier             = "Standard"
   account_replication_type = "LRS"
 
-  min_tls_version          = "TLS1_2"
-  https_traffic_only_enabled = true
+  min_tls_version               = "TLS1_2"
+  https_traffic_only_enabled    = true
   public_network_access_enabled = false
 
   blob_properties {

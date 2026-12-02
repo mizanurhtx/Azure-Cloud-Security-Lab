@@ -1,5 +1,7 @@
 # Azure and Entra ID Cloud Security Lab
 
+[![CI](https://github.com/mizanurhtx/Azure-Cloud-Security-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/mizanurhtx/Azure-Cloud-Security-Lab/actions/workflows/ci.yml)
+
 A design-and-validation laboratory for secure Microsoft Azure architecture, Entra ID identity security, cloud monitoring, and security configuration assessment — built to be usable **without access to an enterprise Azure tenant and without spending anything**.
 
 ## 1. Overview
@@ -67,6 +69,9 @@ Azure-Cloud-Security-Lab/
 ├── network-security/ segmentation summary + checklist
 ├── monitoring/       diagnostic logging, Defender for Cloud
 ├── policies/         3 audit-only Azure Policy definitions + design doc
+├── tools/            policy_validate.py (strict definition checks + pytest) and validate.py (CI parse check)
+├── tests/            test_policy_validate.py
+├── requirements-dev.txt   # pytest (dev only)
 ├── terraform/        main.tf + validation/deployment/cleanup guide
 ├── bicep/            main.bicep example
 ├── powershell/       Get-AzSecurityPosture-Checklist.ps1 (read-only)
@@ -129,9 +134,66 @@ Run the posture checklist against a subscription you own (read-only):
 
 Architecture diagrams are Mermaid diagrams embedded in `architecture/` — they render on GitHub. No screenshots of a live Azure portal are included because no tenant was accessed; fabricating portal screenshots would misrepresent the lab.
 
+### Landing zone — hub and spoke in detail
+
+```mermaid
+flowchart TB
+    subgraph MG [Management group: lab-mg]
+        SUBH[Subscription: hub-connectivity]
+        SUBW[Subscription: workload]
+    end
+    subgraph HUB [Hub VNet 10.0.0.0/16]
+        FW[Azure Firewall<br/>All spoke egress inspected]
+        BAS[Azure Bastion<br/>No public RDP/SSH]
+        DNS[Private DNS zones]
+    end
+    subgraph SPOKE [Workload VNet 10.1.0.0/16]
+        WEB[Web subnet 10.1.1.0/24]
+        APP[App subnet 10.1.2.0/24]
+        DATA[Data subnet 10.1.3.0/24]
+    end
+    ENTRA[Entra ID<br/>MFA + Conditional Access + PIM] --> FW
+    SPOKE --> FW
+    FW --> LAW[Log Analytics Workspace<br/>Single workspace for the lab]
+    SPOKE --> LAW
+    DFC[Defender for Cloud<br/>Foundational CSPM] --> LAW
+```
+
+The full design, decisions, and control mappings are in
+`architecture/landing-zone.md`; identity, network, logging, monitoring,
+and incident-response diagrams live in the other `architecture/` docs
+(see `diagrams/README.md`).
+
 ## 12. Testing Instructions
 
-See [TESTING.md](TESTING.md). Summary: all 3 policy JSON files parse; Terraform/Bicep were **not** executed (Terraform and Azure CLI are not installed in this environment) — the files are labelled as examples requiring `terraform validate` / `az bicep build` on Windows. The PowerShell script was syntax-checked by hand, not executed (no Azure subscription in this environment).
+See [TESTING.md](TESTING.md). Summary: all 3 policy JSON files parse and are audit-only; the Terraform example was validated 2026-12-01 with Terraform 1.9.8 (`terraform fmt -check` clean, `terraform init -backend=false` + `terraform validate` passed) — validated, not deployed, and no `terraform apply` was run. The Bicep example was **not** executed (Azure CLI is not installed in this environment) — it is labelled as an example requiring `az bicep build` on a machine with the Azure CLI. The PowerShell script was syntax-checked by hand, not executed (no Azure subscription in this environment).
+
+**Continuous Integration.** Every push and pull request runs
+`.github/workflows/ci.yml`: `tools/validate.py` parses the 3 policy
+definitions and confirms each uses an audit-only effect, then Terraform
+is installed on the runner and `terraform fmt -check` and
+`terraform validate` run against `terraform/` (init with `-backend=false`,
+so no state or cloud access is involved). Run the policy check locally
+with:
+
+```bash
+python tools/validate.py
+```
+
+**Policy validator.** `tools/policy_validate.py` goes further than the CI
+parse check: it verifies the `$schema`, mode, `policyRule` if/then, that
+the effect is a real Azure Policy effect, that `auditIfNotExists` carries
+its `details`, that the `name` matches the filename, and that every
+`parameters('...')` reference in the rule is defined. Its pytest suite
+is `tests/test_policy_validate.py`.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python tools/policy_validate.py
+.venv/bin/python -m pytest tests/ -q
+# 3/3 policies passed, 8 passed
+```
 
 ## 13. Security Considerations
 
@@ -144,7 +206,10 @@ See [TESTING.md](TESTING.md). Summary: all 3 policy JSON files parse; Terraform/
 ## 14. Known Limitations
 
 - **Nothing was deployed.** The designs are unproven against a live tenant; deployment may surface issues (e.g. storage account name uniqueness, policy evaluation delays).
-- Terraform/Bicep examples were not executed — syntax was reviewed against documentation, not validated by the tools.
+- Terraform/Bicep examples were not deployed — the Terraform example was
+  validated with `terraform validate` (2026-12-01, Terraform 1.9.8) but
+  never applied; the Bicep example was not executed — syntax was reviewed
+  against documentation, not validated by the tools.
 - The PowerShell checklist script was not run against a real subscription.
 - Defender for Cloud paid plans are described, not enabled; costs are not quoted here — check current pricing before enabling.
 - The lab is single-region and single-tenant; multi-region, hybrid, and multi-cloud designs are out of scope.
@@ -171,7 +236,43 @@ MIT License — see [LICENSE](LICENSE).
 | Architecture documentation | Implemented (documentation only) |
 | Identity design | Implemented (documentation only) |
 | Azure Policy definitions | Implemented — JSON validated 2026-12-01 |
-| Terraform example | Implemented — not executed; needs `terraform validate` on Windows |
+| Policy validation tool | Implemented and tested — `tools/policy_validate.py`, pytest 8 passed 2026-12-01 |
+| Terraform example | Implemented — validated 2026-12-01 (`terraform fmt -check` clean, `terraform validate` passed, Terraform 1.9.8); never applied, no resources created |
 | Bicep example | Implemented — not executed; needs `az bicep build` |
 | PowerShell checklist | Implemented — not executed; needs Az module + subscription |
 | Deployment | Planned — requires explicit approval and cost estimate |
+
+## Run it — policy validator
+
+`tools/policy_validate.py` validates the definitions in `policies/` —
+schema, mode, `policyRule` if/then, effect, `details` where the effect
+needs them, `displayName`, `name` matching the filename, and parameter
+references. Standard library only.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python tools/policy_validate.py
+```
+
+Real output from this lab (2026-12-01):
+
+```text
+OK   audit-diagnostic-settings.json
+OK   audit-public-network-access.json
+OK   audit-storage-secure-transfer.json
+3/3 policies passed
+```
+
+Exit code 0 when all pass, 1 when any file fails. Check a single file:
+
+```bash
+.venv/bin/python tools/policy_validate.py policies/audit-diagnostic-settings.json
+```
+
+To run the validator's own tests:
+
+```bash
+.venv/bin/python -m pytest tests/ -q
+# 8 passed
+```
