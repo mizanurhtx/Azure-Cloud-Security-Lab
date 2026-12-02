@@ -1,13 +1,14 @@
 # Terraform example — secure lab resources
 #
 # LAB STATUS: EXAMPLE ONLY. This file has NOT been applied, and no Azure
-# resources were created. Terraform and the Azure CLI are not installed in
-# this environment, so run `terraform fmt` and `terraform validate` on a
-# Windows machine with Terraform installed before any use. Do NOT run
+# resources were created. It was validated with Terraform 1.9.8 on
+# 2026-12-01 (`terraform fmt -check` clean, `terraform init -backend=false`
+# + `terraform validate` passed) — validation, not deployment. Do NOT run
 # `terraform apply` without explicit approval and a cost estimate.
 #
 # Verified against the AzureRM provider documentation on 2026-12-01.
-# Provider version is pinned; required_version pins Terraform itself.
+# Provider and Terraform versions are constrained to tested ranges
+# (azurerm ~> 4.0; Terraform >= 1.5.0, < 2.0.0), not exact pins.
 
 terraform {
   required_version = ">= 1.5.0, < 2.0.0"

@@ -48,6 +48,8 @@ def validate_policy(definition, filename):
         problems.append("displayName is missing or empty")
     name = definition.get("name", "")
     stem = os.path.splitext(os.path.basename(filename))[0]
+    if not name:
+        problems.append("name is missing")
     if name and name != stem:
         problems.append(f"name field '{name}' does not match filename '{stem}'")
     rule = definition.get("policyRule")

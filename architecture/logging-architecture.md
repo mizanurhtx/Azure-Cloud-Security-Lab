@@ -33,15 +33,15 @@ flowchart TB
 | Key Vault | Log Analytics | AuditEvent | 90 days |
 | Storage account | Log Analytics | StorageRead, StorageWrite, StorageDelete | 90 days |
 | NSG flow logs | Log Analytics (via Traffic Analytics) | Flow logs | 90 days |
-| Azure Firewall | Log Analytics | ApplicationRule, NetworkRule, DNSProxy | 90 days |
+| Azure Firewall | Log Analytics | AzureFirewallApplicationRule, AzureFirewallNetworkRule, AzureFirewallDnsProxy | 90 days |
 
 ## Design decisions
 
 | Decision | Rationale | Control mapping |
 |---|---|---|
-| One workspace for the whole lab | Single query surface; predictable cost at lab scale | MCSB LT-1, CIS 8.2 |
+| One workspace for the whole lab | Single query surface; predictable cost at lab scale | MCSB LT-1, CIS 5.x |
 | Diagnostic settings on every resource, not just the workspace | Resources do not log to a workspace by default — each needs an explicit diagnostic setting | MCSB LT-1 |
-| 90-day retention in the lab | Enough for investigation practice; production typically needs 180 days+ for compliance | MCSB LT-2, CIS 8.10 |
+| 90-day retention in the lab | Enough for investigation practice; production typically needs 180 days+ for compliance | MCSB LT-2, CIS 5.x |
 | No log export to a second region in the lab | Cost; note as a production gap (immutability / off-site copy) | MCSB LT-3 |
 
 ## Key KQL starting queries

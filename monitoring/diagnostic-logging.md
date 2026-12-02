@@ -14,7 +14,7 @@ Make sure every resource in the lab sends its logs to the central Log Analytics 
 | Subscription (Activity log) | Diagnostic setting → Log Analytics | `Administrative`, `Security`, `Alert`, `Policy` |
 | Key Vault | Diagnostic setting → Log Analytics | `AuditEvent` |
 | Storage account | Diagnostic setting → Log Analytics | `StorageRead`, `StorageWrite`, `StorageDelete` |
-| Azure Firewall | Diagnostic setting → Log Analytics | `AZFWApplicationRule`, `AZFWNetworkRule`, `AZFWDnsQuery` |
+| Azure Firewall | Diagnostic setting → Log Analytics | `AzureFirewallApplicationRule`, `AzureFirewallNetworkRule`, `AzureFirewallDnsProxy` |
 | NSGs | Flow logs → Log Analytics (Traffic Analytics) | Flow logs, version 2 |
 | Virtual machines | Azure Monitor Agent → Data Collection Rule | Syslog / Windows Event Log (Security, System) |
 

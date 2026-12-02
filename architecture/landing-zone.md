@@ -34,18 +34,18 @@ flowchart TB
 
 | Decision | Rationale | Control mapping |
 |---|---|---|
-| Separate hub and workload subscriptions | Blast-radius isolation; policy can differ per subscription | MCSB IM-1, CIS 1.1 |
-| Hub-and-spoke networking, no direct internet on spokes | All egress inspected by Azure Firewall | MCSB NS-2, CIS 3.1 |
-| Azure Bastion for admin access, no public RDP/SSH | Removes exposed management ports | MCSB NS-1, CIS 3.6 |
-| Private endpoints for PaaS (Storage, Key Vault) | Keeps data-plane traffic off the public internet | MCSB NS-4, CIS 3.7 |
-| Single Log Analytics workspace for the lab | One place to query; cost-predictable at lab scale | MCSB LT-1, CIS 8.x |
-| Microsoft Entra ID as the only identity provider | No local accounts on resources; MFA enforced (see `identity/`) | MCSB IM-6, CIS 6.1 |
+| Separate hub and workload subscriptions | Blast-radius isolation; policy can differ per subscription | MCSB IM-1, CIS 1.x |
+| Hub-and-spoke networking, no direct internet on spokes | All egress inspected by Azure Firewall | MCSB NS-2, CIS 6.x |
+| Azure Bastion for admin access, no public RDP/SSH | Removes exposed management ports | MCSB NS-1, CIS 7.1 |
+| Private endpoints for PaaS (Storage, Key Vault) | Keeps data-plane traffic off the public internet | MCSB NS-4, CIS 3.x, 8.x |
+| Single Log Analytics workspace for the lab | One place to query; cost-predictable at lab scale | MCSB LT-1, CIS 5.x |
+| Microsoft Entra ID as the only identity provider | No local accounts on resources; MFA enforced (see `identity/`) | MCSB IM-6, CIS 1.x |
 
 ## What is deliberately out of scope
 
 - ExpressRoute / VPN gateway (no on-premises network in this lab).
 - Azure Virtual WAN (enterprise scale; not needed for one hub).
-- Multi-region deployment (cost and complexity; the lab is single-region, East US 2 as an example — change `location` in `terraform/variables`).
+- Multi-region deployment (cost and complexity; the lab is single-region, East US 2 as an example — change the `location` variable in `terraform/main.tf`).
 
 ## Cost note
 

@@ -1,4 +1,4 @@
-#Requires -Modules Az.Accounts, Az.Resources, Az.Monitor, Az.Security
+#Requires -Modules Az.Accounts, Az.Resources, Az.Monitor, Az.Network, Az.Security, Az.Storage
 <#
 .SYNOPSIS
     Read-only Azure security posture checklist for the lab subscription.
@@ -9,7 +9,6 @@
       - which resources lack diagnostic settings
       - which storage accounts allow public network access or blob public access
       - which NSGs allow inbound 0.0.0.0/0 on ports 22 or 3389
-      - the Defender for Cloud secure score (if the module is available)
     Produces a summary table and a per-resource findings list.
     Requires: Az PowerShell module (Install-Module Az -Scope CurrentUser),
     an Azure subscription, and Reader access. Nothing is deployed or modified.

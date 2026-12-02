@@ -2,19 +2,19 @@
 
 ## Status
 
-**Not deployed. Not validated by execution.** Terraform is not installed in this environment, so `terraform init` / `terraform validate` were not run here. The file was written against the AzureRM provider documentation (verified 2026-12-01) and reviewed by hand, but hand review is not validation — run the commands below on a machine with Terraform installed before relying on this file.
+**Not deployed. Validated 2026-12-01 with Terraform 1.9.8** (`terraform fmt -check` clean, `terraform init -backend=false` + `terraform validate` passed; see `TESTING.md`). Validation is not deployment: nothing was applied and no resources were created. The file was written against the AzureRM provider documentation (verified 2026-12-01). Re-run the commands below before relying on this file in a new environment.
 
 ## Validate (Windows PowerShell)
 
 ```powershell
 cd terraform
 terraform fmt -check -diff
-terraform init
+terraform init -backend=false
 terraform validate
 terraform plan
 ```
 
-`terraform fmt -check` confirms formatting; `terraform validate` checks syntax and provider schema; `terraform plan` shows exactly what would be created. Review the plan output before any apply.
+`terraform fmt -check` confirms formatting; `terraform validate` checks syntax and provider schema. `terraform init -backend=false` validates offline, with no state and no cloud access. `terraform plan` needs Azure credentials and a subscription (`az login` first) — it shows exactly what would be created. Review the plan output before any apply.
 
 ## Deploy (only with explicit approval)
 
@@ -45,7 +45,7 @@ This deletes every resource the configuration created. Verify in the Azure porta
 | `public_network_access_enabled` | false | Private endpoints only |
 | `blob_properties.versioning_enabled` | true | Recovery from accidental overwrite |
 | `retention_in_days` | 90 | Matches the logging architecture |
-| Provider version | `~> 4.0` pinned | Reproducible builds |
+| Provider version | `~> 4.0` (4.x constraint, not an exact pin) | Reproducible builds |
 | Terraform version | `>= 1.5.0, < 2.0.0` | Avoids untested major upgrades |
 
 ## Cost note

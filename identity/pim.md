@@ -42,5 +42,5 @@ Eliminate standing privileged access. Every privileged role is **eligible**, nev
 ## Control mapping
 
 - MCSB IM-7 (privileged access management)
-- CIS Benchmark v2.0: 6.8 (PIM / just-in-time access)
+- CIS Benchmark v2.0: 1.x (Identity and Access Management — privileged access)
 - NIST SP 800-53 Rev. 5: AC-2(7), AC-6(7) (least privilege, privileged access)

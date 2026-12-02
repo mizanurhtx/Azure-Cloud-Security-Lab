@@ -37,5 +37,5 @@ MFA is enforced by Conditional Access policy `CA-01-Require-MFA-All-Users` (see 
 ## Control mapping
 
 - MCSB IM-6 (multifactor authentication)
-- CIS Benchmark v2.0: 6.1 (MFA for all users), 6.2 (MFA for administrative users)
+- CIS Benchmark v2.0: 1.x (Identity and Access Management — MFA requirements)
 - NIST SP 800-53 Rev. 5: IA-2 (identification and authentication)

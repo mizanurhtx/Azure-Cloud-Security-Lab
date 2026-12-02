@@ -66,7 +66,7 @@ terraform init -backend=false          # provider downloaded, no state, no cloud
 terraform validate                     # Success! The configuration is valid.
 ```
 
-The file was also written against the AzureRM provider documentation (verified 2026-12-01) and reviewed for: pinned `required_version` and provider version, secure defaults (TLS 1.2, HTTPS-only, public network access disabled), variables with validation, and cleanup instructions. **Validation is not deployment**: nothing was applied and no Azure resources were created. Run `terraform plan` (plan only — no apply without approval) before any use. The same checks run in CI on every push (`.github/workflows/ci.yml`).
+The file was also written against the AzureRM provider documentation (verified 2026-12-01) and reviewed for: version constraints (`required_version` range and provider `~> 4.0` constraint), secure defaults (TLS 1.2, HTTPS-only, public network access disabled), variables with validation, and cleanup instructions. **Validation is not deployment**: nothing was applied and no Azure resources were created. Run `terraform plan` (plan only — no apply without approval) before any use. The same checks run in CI on every push (`.github/workflows/ci.yml`).
 
 ### Bicep — not executed
 
@@ -82,7 +82,7 @@ Diagrams were checked by eye for matching syntax (balanced brackets, valid flowc
 
 ## What would complete validation
 
-1. On Windows with Terraform installed: `terraform fmt -check`, `terraform init`, `terraform validate`, `terraform plan` (plan only — no apply without approval).
+1. On Windows with Terraform installed: `terraform fmt -check`, `terraform init -backend=false`, `terraform validate`, `terraform plan` (plan only — no apply without approval; plan needs `az login` and a subscription).
 2. With the Azure CLI: `az bicep build --file bicep/main.bicep`.
 3. Against a personal subscription: run the PowerShell checklist script and record the output.
 4. If the Terraform example is ever applied (approval required): record the real `terraform plan` output and the resulting secure-score change in Defender for Cloud.

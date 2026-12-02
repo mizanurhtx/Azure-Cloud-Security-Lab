@@ -59,12 +59,12 @@ Network Security Groups apply per subnet. Rules are evaluated in priority order 
 
 | Decision | Rationale | Control mapping |
 |---|---|---|
-| Deny-by-default NSGs on every subnet | Least privilege at the network layer; explicit allow-listing | MCSB NS-1, CIS 3.1 |
-| No public IPs on workload resources | Removes direct internet exposure | MCSB NS-2, CIS 3.2 |
+| Deny-by-default NSGs on every subnet | Least privilege at the network layer; explicit allow-listing | MCSB NS-1, CIS 6.x |
+| No public IPs on workload resources | Removes direct internet exposure | MCSB NS-2, CIS 6.x |
 | Azure Firewall as the single egress point | Central inspection and logging of outbound traffic | MCSB NS-2 |
-| Private endpoints for Storage and Key Vault | Data-plane traffic never traverses the public internet | MCSB NS-4, CIS 3.7 |
-| Azure Bastion in the hub for admin access | No public RDP (3389) or SSH (22) | MCSB NS-1, CIS 3.6 |
-| NSG flow logs enabled to Log Analytics | Evidence for incident investigation | MCSB LT-1, CIS 8.5 |
+| Private endpoints for Storage and Key Vault | Data-plane traffic never traverses the public internet | MCSB NS-4, CIS 3.x, 8.x |
+| Azure Bastion in the hub for admin access | No public RDP (3389) or SSH (22) | MCSB NS-1, CIS 7.1 |
+| NSG flow logs enabled to Log Analytics | Evidence for incident investigation | MCSB LT-1, CIS 5.x |
 
 ## Limitations
 

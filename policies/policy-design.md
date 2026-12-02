@@ -38,5 +38,5 @@ az policy assignment create --name audit-storage-https `
 ## Control mapping
 
 - MCSB: LT-1 (logging), NS-4 (network isolation), DP-3 (data protection)
-- CIS Benchmark v2.0: 3.x (storage), 8.x (logging)
+- CIS Benchmark v2.0: 3.x (storage), 5.x (logging and monitoring)
 - NIST SP 800-53 Rev. 5: AU-2, SC-8, CM-2

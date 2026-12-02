@@ -17,7 +17,7 @@ Every identity gets the smallest built-in role that lets it do its job, at the n
 | Storage Blob Data Reader | Read blob data (data plane) | Monitoring service principal | Storage account |
 | Log Analytics Reader | Read logs, run KQL | SOC analyst | Log Analytics workspace |
 | Network Contributor | Manage VNets, NSGs, firewall | Network engineer (via PIM) | Hub resource group |
-| User Access Administrator | Manage RBAC assignments | Break-glass / tenant owner only | Management group |
+| User Access Administrator | Manage RBAC assignments | Break-glass / tenant owner only | Subscription |
 
 ## Roles deliberately NOT used
 
@@ -38,5 +38,5 @@ Every identity gets the smallest built-in role that lets it do its job, at the n
 ## Control mapping
 
 - MCSB IM-1 (identity and access management), IM-7 (privileged access)
-- CIS Benchmark v2.0: 1.x (identity), 6.x (access control)
+- CIS Benchmark v2.0: 1.x (Identity and Access Management)
 - NIST SP 800-53 Rev. 5: AC-2, AC-6 (least privilege)

@@ -17,7 +17,7 @@
 ## Rules for creating these policies
 
 1. **Report-only first.** Every policy runs in report-only mode for at least 7 days; review the report-only results in the Entra sign-in log before enforcing.
-2. **Exclude break-glass accounts** from every policy except CA-01's scope — and document the exclusion. Break-glass accounts are monitored instead (alert on any sign-in).
+2. **Exclude break-glass accounts** from every policy, including CA-01 — and document the exclusion. Break-glass accounts are monitored instead (alert on any sign-in).
 3. **Never exclude "all users" from CA-01** for convenience; exclusions are the most common cause of a bypass.
 4. **Test with a test user** in each role before enforcing CA-02 and CA-06.
 5. **Document every exclusion** with a reason and an expiry date.
@@ -32,5 +32,5 @@
 ## Control mapping
 
 - MCSB IM-6, IM-7
-- CIS Benchmark v2.0: 6.1, 6.3 (Conditional Access), 6.4 (block legacy auth)
+- CIS Benchmark v2.0: 1.x (Identity and Access Management — MFA, Conditional Access, legacy-auth blocking)
 - NIST SP 800-53 Rev. 5: AC-2, IA-2

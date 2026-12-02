@@ -48,7 +48,7 @@ flowchart TB
     DFC --> LAW
 ```
 
-Full diagrams are in `architecture/`. The diagrams are embedded in each document in `diagrams/` (Mermaid source lives in the architecture docs).
+Full diagrams are in `architecture/` — each document embeds its own Mermaid diagram (see `diagrams/README.md` for the index).
 
 ## 6. Technology Stack
 
@@ -113,8 +113,10 @@ Validate the Terraform example (Windows, Terraform installed):
 ```powershell
 cd terraform
 terraform fmt -check -diff
-terraform init
+terraform init -backend=false
 terraform validate
+# terraform plan needs Azure credentials and a subscription (az login first);
+# it shows what would be created. Do not run apply without approval.
 terraform plan
 ```
 
@@ -166,11 +168,12 @@ and incident-response diagrams live in the other `architecture/` docs
 
 ## 12. Testing Instructions
 
-See [TESTING.md](TESTING.md). Summary: all 3 policy JSON files parse and are audit-only; the Terraform example was validated 2026-12-01 with Terraform 1.9.8 (`terraform fmt -check` clean, `terraform init -backend=false` + `terraform validate` passed) — validated, not deployed, and no `terraform apply` was run. The Bicep example was **not** executed (Azure CLI is not installed in this environment) — it is labelled as an example requiring `az bicep build` on a machine with the Azure CLI. The PowerShell script was syntax-checked by hand, not executed (no Azure subscription in this environment).
+See [TESTING.md](TESTING.md). Summary: all 3 policy JSON files parse and are audit-only; the Terraform example was validated 2026-12-01 with Terraform 1.9.8 (`terraform fmt -check` clean, `terraform init -backend=false` + `terraform validate` passed) — validated, not deployed, and no `terraform apply` was run. The Bicep example was **not** executed (Azure CLI is not installed in this environment) — it is labelled as an example requiring `az bicep build` on a machine with the Azure CLI. The PowerShell script was read through for syntax and cmdlet names, not executed (no Azure subscription in this environment).
 
 **Continuous Integration.** Every push and pull request runs
 `.github/workflows/ci.yml`: `tools/validate.py` parses the 3 policy
-definitions and confirms each uses an audit-only effect, then Terraform
+definitions and confirms each uses an audit-only effect, the validator's
+pytest suite (`tests/test_policy_validate.py`) runs, then Terraform
 is installed on the runner and `terraform fmt -check` and
 `terraform validate` run against `terraform/` (init with `-backend=false`,
 so no state or cloud access is involved). Run the policy check locally

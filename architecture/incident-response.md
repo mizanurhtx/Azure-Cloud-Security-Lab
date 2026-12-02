@@ -29,7 +29,7 @@ flowchart TB
 
 ### 2. Containment (requires authorisation)
 
-Analyst-may-do-alone: revoke user sessions (`Revoke-AzureADUserAllRefreshToken` equivalent in the portal), enable/disable a Conditional Access policy in report-only mode, snapshot a disk for forensics.
+Analyst-may-do-alone: revoke user sessions (`Revoke-MgUserSignInSession` in Microsoft Graph PowerShell, or 'Revoke sessions' in the Entra portal), enable/disable a Conditional Access policy in report-only mode, snapshot a disk for forensics.
 
 Requires approval: disabling a user account, isolating a VM (NSG deny-all), deleting resources, changing firewall rules.
 

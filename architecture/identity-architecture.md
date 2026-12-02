@@ -24,9 +24,9 @@ flowchart LR
 | Decision | Rationale | Control mapping |
 |---|---|---|
 | Cloud-only lab accounts in a dedicated tenant; no hybrid sync | No on-premises AD exists in the lab; sync would add attack surface | MCSB IM-1 |
-| MFA required for all users (see `identity/mfa-enforcement.md`) | Password-only sign-in is the most common initial-access vector | MCSB IM-6, CIS 6.1 |
-| Break-glass accounts: two, excluded from CA, monitored | Recovery path if CA misconfiguration locks everyone out; each use raises an alert | MCSB IM-2, CIS 6.2 |
-| No standing privileged access — PIM eligible assignments only | Standing admin is standing risk | MCSB IM-7, CIS 6.8 |
+| MFA required for all users (see `identity/mfa-enforcement.md`) | Password-only sign-in is the most common initial-access vector | MCSB IM-6, CIS 1.x |
+| Break-glass accounts: two, excluded from CA, monitored | Recovery path if CA misconfiguration locks everyone out; each use raises an alert | MCSB IM-2, CIS 1.x |
+| No standing privileged access — PIM eligible assignments only | Standing admin is standing risk | MCSB IM-7, CIS 1.x |
 | Service principals with certificates, never client secrets in code | Secrets in code leak; certificates rotate and are stored in Key Vault | MCSB IM-3 |
 | Guest access disabled by default in the lab | External collaboration is out of scope; B2B would need its own review | MCSB IM-5 |
 | Passwordless where practical (FIDO2 / Windows Hello for Business) | Phishing-resistant authentication for admin accounts | MCSB IM-6 |
