@@ -33,3 +33,12 @@ jobs:
           cd terraform
           terraform init -backend=false
           terraform validate
+      - name: Install Bicep CLI
+        run: |
+          curl -sSL -o /tmp/bicep https://github.com/Azure/bicep/releases/download/v0.49.2/bicep-linux-x64
+          chmod +x /tmp/bicep
+          /tmp/bicep --version
+      - name: Build and lint Bicep example
+        run: |
+          /tmp/bicep build bicep/main.bicep --outdir /tmp/bicep-out
+          /tmp/bicep lint bicep/main.bicep
