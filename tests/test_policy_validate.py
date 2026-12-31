@@ -80,3 +80,20 @@ def test_invalid_json_reported(tmp_path):
     failures = policy_validate.validate_files([str(bad)])
     assert str(bad) in failures
     assert any("could not parse as JSON" in p for p in failures[str(bad)])
+
+
+def test_malformed_property_types_have_actionable_errors():
+    filename = "audit-public-network-access.json"
+    definition = load_real(filename)
+    definition.update({"$schema": None, "mode": [], "parameters": [1]})
+    definition["policyRule"]["then"]["effect"] = {}
+    errors = policy_validate.validate_policy(definition, filename)
+    for field in ("$schema", "mode", "parameters", "effect"):
+        assert any(field in error for error in errors)
+
+
+def test_non_audit_policy_is_rejected():
+    filename = "audit-public-network-access.json"
+    definition = load_real(filename)
+    definition["policyRule"]["then"]["effect"] = "deny"
+    assert "lab permits audit effects only" in policy_validate.validate_policy(definition, filename)

@@ -39,12 +39,12 @@ def validate_policy(definition, filename):
     if not isinstance(definition, dict):
         return ["top level is not a JSON object"]
     schema = definition.get("$schema", "")
-    if not schema.endswith("policyDefinition.json#"):
+    if not isinstance(schema, str) or not schema.endswith("policyDefinition.json#"):
         problems.append(f"$schema is not a policyDefinition schema: {schema or '(missing)'}")
     mode = definition.get("mode")
-    if mode not in VALID_MODES:
+    if not isinstance(mode, str) or mode not in VALID_MODES:
         problems.append(f"mode is not All or Indexed: {mode!r}")
-    if not definition.get("displayName"):
+    if not isinstance(definition.get("displayName"), str) or not definition["displayName"].strip():
         problems.append("displayName is missing or empty")
     name = definition.get("name", "")
     stem = os.path.splitext(os.path.basename(filename))[0]
@@ -57,14 +57,18 @@ def validate_policy(definition, filename):
         return problems + ["policyRule is missing or not an object"]
     if "if" not in rule:
         problems.append("policyRule is missing 'if'")
+    elif not isinstance(rule["if"], dict) or not rule["if"]:
+        problems.append("policyRule.if must be a nonempty object")
     then = rule.get("then")
     if not isinstance(then, dict):
         problems.append("policyRule is missing 'then' or it is not an object")
         return problems
     effect = then.get("effect")
-    if effect not in VALID_EFFECTS:
+    if not isinstance(effect, str) or effect not in VALID_EFFECTS:
         problems.append(f"unknown effect: {effect!r}")
-    if effect in DETAILS_REQUIRED_EFFECTS:
+    elif effect not in {"audit", "auditIfNotExists"}:
+        problems.append("lab permits audit effects only")
+    elif effect in DETAILS_REQUIRED_EFFECTS:
         details = then.get("details")
         if not isinstance(details, dict):
             problems.append(f"effect {effect} requires 'details'")
@@ -74,7 +78,11 @@ def validate_policy(definition, filename):
             if "existenceCondition" not in details:
                 problems.append(f"effect {effect} requires details.existenceCondition")
     referenced = set(PARAM_REF_RE.findall(json.dumps(rule)))
-    defined = set((definition.get("parameters") or {}).keys())
+    parameters = definition.get("parameters", {})
+    if not isinstance(parameters, dict):
+        problems.append("parameters must be an object")
+        parameters = {}
+    defined = set(parameters)
     for param in sorted(referenced - defined):
         problems.append(f"parameters('{param}') is used but not defined")
     return problems

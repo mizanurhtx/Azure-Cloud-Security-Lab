@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -13,9 +14,12 @@ jobs:
   validate:
     name: CI
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.12"
       - name: Run policy validator tests
@@ -24,7 +28,11 @@ jobs:
           python -m pytest tests/ -q
       - name: Validate Azure Policy definitions
         run: python tools/validate.py
-      - uses: hashicorp/setup-terraform@v3
+      - name: Check audit-only policy constraints
+        run: python tools/policy_validate.py
+      - name: Compile Bicep modules without deploying
+        run: az bicep build --file bicep/main.bicep --outfile "$RUNNER_TEMP/lab.json"
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
         with:
           terraform_version: "1.9.8"
       - name: Check Terraform formatting
